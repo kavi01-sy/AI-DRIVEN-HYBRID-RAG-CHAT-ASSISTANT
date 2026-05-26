@@ -887,7 +887,7 @@
 
       // --- Step 0a: Protect email addresses FIRST ---
       // Must happen before URL sanitization so email domains are not mistakenly
-      // treated as URLs (e.g. sales@eit20.com domain should not be rewritten).
+      // treated as URLs (e.g. sales@generictech.com domain should not be rewritten).
       const emailTokens = [];
       text = text.replace(/[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/g, (email) => {
         const token = `@@EML${emailTokens.length}@@`;
