@@ -896,18 +896,18 @@
       });
 
       // --- Step 0b: Strip markdown-style mailto: links - keep just the label ---
-      // e.g. [support@eit20.com](mailto:support@eit20.com) becomes support@eit20.com
+      // e.g. [support@generictech.com](mailto:support@generictech.com) becomes support@generictech.com
       text = text.replace(/\[([^\]]+)\]\(mailto:[^)]+\)/g, '$1');
 
-      // --- Step 0c: Sanitize known wrong EIT website URLs ---
+      // --- Step 0c: Sanitize known wrong website URLs ---
       [
-        /https?:\/\/(?:www\.)?eit2\.com/gi,
-        /https?:\/\/(?:www\.)?eit2\.0\.com/gi,
-        /(?:www\.)?eit2\.com/gi,
-        /(?:www\.)?eit2\.0\.com/gi,
-        /https?:\/\/(?:www\.)?eit20\.com/gi,
+        /https?:\/\/(?:www\.)?generictech2\.com/gi,
+        /https?:\/\/(?:www\.)?generictech2\.0\.com/gi,
+        /(?:www\.)?generictech2\.com/gi,
+        /(?:www\.)?generictech2\.0\.com/gi,
+        /https?:\/\/(?:www\.)?generictech20\.com/gi,
       ].forEach(pattern => {
-        safe = safe.replace(pattern, 'https://www.client20.com');
+        safe = safe.replace(pattern, 'https://www.generictech.com');
       });
 
       // --- Step 1: Tokenize real https:// links BEFORE HTML escaping ---
