@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title> – UV Measurement Products</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ---------- Existing styles ---------- */
+    * {
+      box-sizing: border-box;
+      font-family: "Inter", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #ffffff;
+      color: #1f2937;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 48px;
+      border-bottom: 1px solid #939598ff;
+    }
+
+    .logo img {
+      height: 70px;
+      width: auto;
+      display: block;
+    }
+
+    .nav-links a {
+      margin-left: 28px;
+      text-decoration: none;
+      color: #1f2937;
+      font-weight: 500;
+    }
+
+    .chat-container {
+      position: fixed;
+      bottom: 60px;
+      right: 60px;
+      width: 460px;
+      height: 620px;
+      max-width: 90vw;
+      max-height: 85vh;
+      background: #eaf0f8;
+      border-radius: 20px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      z-index: 1000;
+    }
+
+    .chat-container.maximized {
+      width: 95vw !important;
+      height: 95vh !important;
+      bottom: 2.5vh !important;
+      right: 2.5vw !important;
+      border-radius: 12px !important;
+    }
+
+    .chat-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid #d1d5db;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(90deg, #2563eb, #60a5fa);
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      color: white;
+      font-weight: 600;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chat-header:active {
+      cursor: grabbing;
+    }
+
+    .chat-logo {
+      height: 50px;
+      border-radius: 50%;
+      background: white;
+      padding: 4px;
+    }
+
+    .header-buttons {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .minimize-btn,
+    .maximize-btn,
+    .close-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      color: white;
+      padding: 4px 10px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .minimize-btn:hover,
+    .maximize-btn:hover,
+    .close-btn:hover {
+      background: rgba(255, 255, 255, 0.4);
+      transform: scale(1.1);
+    }
+
+    .chat-body {
+      padding: 16px;
+      flex: 1;
+      overflow-y: auto;
+      background: #d6e2f0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scrollbar-width: thin;
+    }
+
+    .assistant-select {
+      width: 60%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .message {
+      display: flex;
+      max-width: 90%;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 14px;
+      align-items: flex-start;
+      word-break: break-word;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      /* More premium shadow */
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      /* Subtle border */
+      animation: message-fade-in 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      /* Elegant entry */
+    }
+
+    @keyframes message-fade-in {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .user {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      /* Gradient background */
+      color: white;
+      margin-left: auto;
+      justify-content: flex-end;
+      border-bottom-right-radius: 4px;
+      border-bottom-left-radius: 16px;
+      border: none;
+    }
+
+    .assistant {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      justify-content: flex-start;
+      border-bottom-left-radius: 4px;
+      border-bottom-right-radius: 16px;
+    }
+
+    .assistant-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #2563eb;
+      margin-bottom: 4px;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .assistant .avatar {
+      margin-right: 10px;
+    }
+
+    .user .avatar {
+      margin-left: 10px;
+    }
+
+    .chat-footer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      background: #f1f5f9;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+    }
+
+    .chat-footer input {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid #d1d5db;
+      outline: none;
+    }
+
+    .mic-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mic-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border-radius: 50%;
+      padding: 2px;
+      background: linear-gradient(135deg, #2563eb, #60a5fa);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      opacity: 0.6;
+      transition: opacity 0.3s ease;
+    }
+
+    .mic-btn:hover {
+      background: rgba(255, 255, 255, 0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .mic-btn:hover::before {
+      opacity: 1;
+    }
+
+    .mic-btn svg {
+      width: 24px;
+      height: 24px;
+      fill: url(#theme-mic-gradient);
+      z-index: 1;
+      transition: transform 0.3s ease;
+    }
+
+    .mic-btn.listening {
+      background: #ffffff;
+      animation: pulse-ring 2s infinite;
+    }
+
+    .mic-btn.listening svg {
+      fill: #ea4335;
+      /* Red to indicate recording/stop */
+      transform: scale(1.1);
+    }
+
+    @keyframes pulse-ring {
+      0% {
+        box-shadow: 0 0 0 0 rgba(66, 133, 244, 0.7);
+      }
+
+      70% {
+        box-shadow: 0 0 0 10px rgba(66, 133, 244, 0);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(66, 133, 244, 0);
+      }
+    }
+
+    .send-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: #2563eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .send-btn.stop-mode {
+      background: #ef4444 !important;
+    }
+
+    .send-btn:hover {
+      background: #3b82f6;
+      transform: scale(1.05);
+    }
+
+    .send-btn img {
+      width: 20px;
+      height: 20px;
+    }
+
+    .chat-launcher {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 50px;
+      height: 50px;
+      background: #2563eb;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .chat-launcher img {
+      width: 400%;
+      transition: transform 0.3s ease;
+    }
+
+    .chat-launcher:hover img {
+      transform: scale(1.2) translateY(-4px);
+    }
+
+    .quick-action-btn {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 6px 10px;
+      background: #2563eb;
+      color: white;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .quick-action-btn:hover {
+      background: #1e40af;
+    }
+
+    /* Typing Animation */
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 12px;
+      background: #f1f5f9;
+      border-radius: 12px;
+      width: fit-content;
+    }
+
+    .typing-indicator span {
+      display: block;
+      width: 7px;
+      height: 7px;
+      background-color: #94a3b8;
+      border-radius: 50%;
+      opacity: 0.3;
+      animation: dot-fade 1.5s infinite;
+    }
+
+    .typing-indicator span:nth-child(2) {
+      animation-delay: 0.3s;
+    }
+
+    .typing-indicator span:nth-child(3) {
+      animation-delay: 0.6s;
+    }
+
+    @keyframes dot-fade {
+      0% {
+        opacity: 0.3;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1.1);
+      }
+
+      100% {
+        opacity: 0.3;
+        transform: scale(1);
+      }
+    }
+
+
+
+    .read-more-link {
+      color: #2563eb;
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: underline;
+      margin-left: 4px;
+      font-size: 13px;
+    }
+
+    .read-more-link:hover {
+      color: #1e40af;
+    }
+
+    .full-text {
+      display: none;
+    }
+
+    /* Markdown render styles */
+    .streamed-text p,
+    .md-p {
+      margin: 0 0 6px 0;
+    }
+
+    .streamed-text p:last-child {
+      margin-bottom: 0;
+    }
+
+    .md-list {
+      margin: 4px 0 6px 0;
+      padding-left: 18px;
+    }
+
+    .md-list li {
+      margin-bottom: 3px;
+      line-height: 1.5;
+    }
+
+    .streamed-text strong {
+      font-weight: 700;
+      color: #1e3a5f;
+    }
+
+    .message.assistant .streamed-text {
+      display: block;
+      line-height: 1.6;
+    }
+
+    /* Clickable links inside chat messages */
+    .chat-link {
+      color: #2563eb;
+      text-decoration: underline;
+      word-break: break-all;
+      font-weight: 500;
+    }
+
+    .chat-link:hover {
+      color: #1e40af;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="navbar">
+    <div class="logo"><img src="assets/headerlogo.png"></div>
+    <nav class="nav-links">
+      <a href="#">UV Measurement Products</a>
+      <a href="#">About Us</a>
+      <a href="#">Contact Us</a>
+    </nav>
+  </header>
+
+  <div class="chat-container" id="chatContainer">
+    <div class="chat-header">
+      <img src="assets/logo.png" class="chat-logo">
+      <div class="header-buttons">
+        <button id="shareChat" class="minimize-btn" title="Download Conversation as PDF">⤴</button>
+        <button id="minimizeChat" class="minimize-btn" title="Minimize">−</button>
+        <button id="maximizeChat" class="maximize-btn" title="Maximize">⛶</button>
+        <button id="closeChat" class="close-btn" title="Close">✕</button>
+      </div>
+    </div>
+    <div class="chat-body" id="chatBody">
+      <select class="assistant-select" id="assistantSelect">
+        <option selected disabled>Select Assistant</option>
+        <option>Product Advisor</option>
+        <option>General Website Guide</option>
+        <option>Technical Support</option>
+        <option>Sales Assistant</option>
+      </select>
+      <div class="message assistant">
+        <img src="assets/virtual avatar.png" class="avatar">
+        <div>
+          <div class="assistant-label">Assistant</div>Hi! Welcome to Hybrid RAG Assistant. How can I assist you today?
+        </div>
+      </div>
+    </div>
+    <div class="chat-footer">
+
+      <button id="micBtn" class="mic-btn" title="Voice Input">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="theme-mic-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#2563eb;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#60a5fa;stop-opacity:1" />
+            </linearGradient>
+          </defs>
+          <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" />
+          <path
+            d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" />
+        </svg>
+      </button>
+      <input id="chatInput" placeholder="Type your message...">
+      <button class="send-btn"><img src="assets/send.png" width="20"></button>
+    </div>
+  </div>
+
+  <div class="chat-launcher" id="chatLauncher">
+    <img src="assets/eye-blink.gif" width="250">
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    const chatHistory = [];
+    const chatBody = document.getElementById("chatBody");
+    const chatContainer = document.getElementById("chatContainer");
+    const chatLauncher = document.getElementById("chatLauncher");
+    const closeChat = document.getElementById("closeChat");
+    const maximizeBtn = document.getElementById("maximizeChat");
+    const minimizeBtn = document.getElementById("minimizeChat");
+    const sendBtn = document.querySelector(".send-btn");
+    const chatInput = document.getElementById("chatInput");
+    const assistantSelect = document.getElementById("assistantSelect");
+    let isPersonaManuallySelected = false;
+
+    assistantSelect.addEventListener("change", () => {
+      isPersonaManuallySelected = true;
+    });
+
+    let isMaximized = false;
+
+    const assistantResponses = {
+      "Product Advisor": "I can guide you in choosing the right UV product for your needs.",
+      "General Website Guide": "I can help you navigate through our website and find information quickly.",
+      "Technical Support": "I can assist you with troubleshooting and technical issues.",
+      "Sales Assistant": "I can provide pricing, availability, and product recommendations."
+    };
+
+    const personaMap = {
+      "Product Advisor": "product",
+      "General Website Guide": "general",
+      "Technical Support": "technical",
+      "Sales Assistant": "sales"
+    };
+
+    function detectPersona(query) {
+      const text = query.toLowerCase();
+
+      // Technical Support keywords
+      if (text.includes("error") || text.includes("fix") || text.includes("issue") || text.includes("fail") ||
+        text.includes("broken") || text.includes("trouble") || text.includes("manual") || text.includes("calibration")) {
+        return "Technical Support";
+      }
+
+      // Sales Assistant keywords
+      if (text.includes("buy") || text.includes("price") || text.includes("cost") || text.includes("quote") ||
+        text.includes("purchase") || text.includes("order") || text.includes("sales")) {
+        return "Sales Assistant";
+      }
+
+      // Product Advisor keywords
+      if (text.includes("product") || text.includes("instrument") || text.includes("recommend") ||
+        text.includes("difference") || text.includes("compare") || text.includes("choose")) {
+        return "Product Advisor";
+      }
+
+      // Default to General Website Guide
+      return "General Website Guide";
+    }
+
+    const navigationIntents = [
+      {
+        phrases: ["hybrid-rag-assistant website", "main website", "website", "homepage", "home page", "hybrid-rag-assistant home", "hybrid-rag-assistant site", "main site"],
+        message: "Visit the Hybrid RAG Assistant main website.",
+        buttons: [{ text: "Hybrid RAG Assistant Website", link: "https://www.client20.com/" }]
+      },
+      {
+        phrases: ["led", "led instruments", "led-uv", "ledcure", "ledmap", "uv led", "led measurement", "ledcure manual", "ledmap manual", "led manual", "led guide", "led documentation", "led map", "led cure"],
+        message: "Check out our specialized UV LED measurement tools and documentation.",
+        buttons: [{ text: "LED Instruments", link: "https://www.client20.com/products/uv-led-instruments/" }]
+      },
+      {
+        phrases: ["product b", "g-uv", "u-vc", "radiometer", "product b instrument", "product", "disinfection", "product b manual", "product b guide", "product b documentation"],
+        message: "Explore our UV Product B solutions and documentation.",
+        buttons: [{ text: "Product B Product Page", link: "https://www.client20.com/products/uv-germicidal/" }]
+      },
+      {
+        phrases: ["product a", "uv product a", "power puck", "uvicure", "product a instrument", "standard uv", "power puck manual", "uvicure manual", "product a manual", "product a guide", "product a documentation", "puck ii", "plus ii", "powermap", "microcure", "spotcure", "puck 2", "puck2"],
+        message: "Browse our standard UV Product A instruments and documentation.",
+        buttons: [{ text: "Product A Instruments", link: "https://www.client20.com/products/uv-broadband-instruments/" }]
+      },
+      {
+        phrases: ["online monitoring", "monitoring systems", "sensors", "intensity monitor", "compact sensor", "fixed monitoring", "sensor manual", "monitoring manual", "sensor guide", "monitoring documentation"],
+        message: "Learn about our online measurement and monitoring solutions.",
+        buttons: [{ text: "Online Monitoring", link: "https://www.client20.com/products/online-monitoring/" }]
+      },
+      {
+        phrases: ["product catalog", "all products", "full catalog", "measurement products", "what products do you offer", "what products do you have", "show products", "list products", "view all products"],
+        message: "You can view our full product catalog here.",
+        buttons: [{ text: "Product Catalog", link: "https://www.client20.com/products" }]
+      },
+      {
+        phrases: ["history", "leadership", "who founded", "about hybrid-rag-assistant", "management team", "founded hybrid-rag-assistant", "story of hybrid-rag-assistant"],
+        message: "Learn more about Hybrid RAG Assistant's history and leadership team.",
+        buttons: [{ text: "History & Leadership", link: "https://www.client20.com/about/history-leadership/" }]
+      },
+      {
+        phrases: ["contact us", "contact hybrid-rag-assistant", "contact support", "get in touch", "reach out", "how to contact", "support team", "contact details", "phone number", "email address", "hybrid-rag-assistant email", "hybrid-rag-assistant phone", "office address", "hybrid-rag-assistant address", "hybrid-rag-assistant location", "where is hybrid-rag-assistant", "contact information", "sales@client20"],
+        message: "You can reach Hybrid RAG Assistant LLC at sales@client20.com or visit us at 14001 Innovation Park Lane, Leesburg, VA 20176, USA.",
+        buttons: [{ text: "Contact Support Team", link: "https://www.client20.com/contact/" }]
+      },
+      {
+        phrases: ["certifications", "iso certificate", "iso certified", "quality certificate", "hybrid-rag-assistant certification"],
+        message: "Here is our ISO certificate.",
+        buttons: [{ text: "View Certs", link: "https://www.client20.com/certifications" }]
+      },
+      {
+        phrases: ["request a demo", "request demo", "schedule a demo", "book a demo", "trial", "show demo"],
+        message: "You can request a demo here.",
+        buttons: [{ text: "Request Demo", link: "https://www.client20.com/request-demo" }]
+      }
+    ];
+
+    // Launcher & Close
+    chatLauncher.addEventListener("click", () => { chatContainer.style.display = "flex"; chatLauncher.style.display = "none"; });
+    closeChat.addEventListener("click", () => { chatContainer.style.display = "none"; chatLauncher.style.display = "flex"; });
+
+    // Minimize / Maximize
+    minimizeBtn.addEventListener("click", () => {
+      const isMinimized = chatContainer.style.height === "60px";
+      if (isMinimized) {
+        chatContainer.style.height = isMaximized ? "95vh" : "620px";
+        document.querySelector(".chat-body").style.display = "flex";
+        document.querySelector(".chat-footer").style.display = "flex";
+      } else {
+        chatContainer.style.height = "60px";
+        document.querySelector(".chat-body").style.display = "none";
+        document.querySelector(".chat-footer").style.display = "none";
+      }
+    });
+
+    maximizeBtn.addEventListener("click", () => {
+      chatContainer.classList.toggle("maximized");
+      isMaximized = chatContainer.classList.contains("maximized");
+
+      if (isMaximized) {
+        chatContainer.style.left = "auto";
+        chatContainer.style.top = "auto";
+        chatContainer.style.right = "2.5vw";
+        chatContainer.style.bottom = "2.5vh";
+        chatContainer.style.height = "95vh";
+      } else {
+        // Reset styles to restore original position
+        chatContainer.style.left = "";
+        chatContainer.style.top = "";
+        chatContainer.style.right = "";
+        chatContainer.style.bottom = "";
+        chatContainer.style.height = "";
+      }
+
+      document.querySelector(".chat-body").style.display = "flex";
+      document.querySelector(".chat-footer").style.display = "flex";
+    });
+
+    let currentAbortController = null;
+
+    // -------------------------
+    // Send Message (JSON Backend only)
+    // -------------------------
+    async function sendMessage() {
+      // If a request is already running, click behaves as STOP
+      if (currentAbortController) {
+        currentAbortController.abort();
+        currentAbortController = null;
+        return;
+      }
+
+      const text = chatInput.value.trim();
+      const selectedAssistant = assistantSelect.value || "General Website Guide";
+
+      if (!text) return;
+
+      // Auto-detect persona if not manually selected
+      if (!isPersonaManuallySelected) {
+        const detectedPersona = detectPersona(text);
+        assistantSelect.value = detectedPersona;
+      }
+
+      const currentPersona = assistantSelect.value;
+
+      addMessage("User", text, "user");
+      chatInput.value = "";
+
+      // Only send the last few turns of history to the backend
+      const historyToSend = chatHistory.slice(-6).map(h => ({
+        role: h.role.toLowerCase(),
+        content: h.message
+      }));
+
+      // Show temporary "..." indicator
+      // Show professional typing indicator
+      const loadingId = "loading-" + Date.now();
+      const loadingMsg = document.createElement("div");
+      loadingMsg.className = "message assistant";
+      loadingMsg.id = loadingId;
+      loadingMsg.innerHTML = `<img src="assets/virtual avatar.png" class="avatar"><div><div class="assistant-label">Assistant</div><div class="typing-indicator"><span></span><span></span><span></span></div></div>`;
+      chatBody.appendChild(loadingMsg);
+      chatBody.scrollTop = chatBody.scrollHeight;
+      chatBody.scrollTop = chatBody.scrollHeight;
+
+      try {
+        currentAbortController = new AbortController();
+        const sendBtn = document.querySelector(".send-btn");
+        const sendImg = sendBtn.querySelector("img");
+
+        // UI Change to STOP mode
+        sendBtn.classList.add("stop-mode");
+        sendImg.src = "https://img.icons8.com/ios-filled/50/ffffff/stop.png"; // Stop icon
+
+        const response = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: currentAbortController.signal,
+          body: JSON.stringify({
+            question: text,
+            persona: personaMap[currentPersona] || "general",
+            history: historyToSend
+          })
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({ detail: "Unknown server error" }));
+          throw new Error(errorData.detail || "Failed to connect to assistant backend.");
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let fullAnswer = "";
+        let firstChunkReceived = false;
+        let textSpan = null;
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const chunk = decoder.decode(value, { stream: true });
+
+          if (chunk) {
+            if (!firstChunkReceived && chunk.trim()) {
+              const existingLoading = document.getElementById(loadingId);
+              if (existingLoading) existingLoading.remove();
+
+              const assistantMsgDiv = document.createElement("div");
+              assistantMsgDiv.className = "message assistant";
+              const contentWrapper = document.createElement("div");
+              contentWrapper.innerHTML = `<div class="assistant-label">Assistant</div><span class="streamed-text"></span>`;
+              assistantMsgDiv.innerHTML = `<img src="assets/virtual avatar.png" class="avatar">`;
+              assistantMsgDiv.appendChild(contentWrapper);
+              chatBody.appendChild(assistantMsgDiv);
+              textSpan = contentWrapper.querySelector(".streamed-text");
+
+              firstChunkReceived = true;
+            }
+
+            if (firstChunkReceived) {
+              fullAnswer += chunk;
+              textSpan.innerHTML = renderMarkdown(fullAnswer);
+
+              // Only auto-scroll if the user is already near the bottom
+              const isNearBottom = chatBody.scrollHeight - chatBody.scrollTop - chatBody.clientHeight < 100;
+              if (isNearBottom) {
+                chatBody.scrollTop = chatBody.scrollHeight;
+              }
+            }
+          }
+        }
+
+        if (!firstChunkReceived) {
+          const existingLoading = document.getElementById(loadingId);
+          if (existingLoading) existingLoading.remove();
+          addMessage("Assistant", "I'm sorry, I couldn't get a response. Please try again.", "assistant");
+        } else {
+          chatHistory.push({ role: "Assistant", message: fullAnswer });
+
+          const TRUNCATE_LIMIT = 400;
+          if (fullAnswer.length > TRUNCATE_LIMIT) {
+            const shortText = fullAnswer.substring(0, TRUNCATE_LIMIT) + "...";
+            textSpan.innerHTML = `
+              <span class="short-text">${renderMarkdown(shortText)}</span>
+              <span class="full-text" style="display:none;">${renderMarkdown(fullAnswer)}</span>
+              <span class="read-more-link" onclick="toggleReadMore(this)">Read more</span>
+            `;
+          } else {
+            textSpan.innerHTML = renderMarkdown(fullAnswer);
+          }
+        }
+
+        // Smart fallback buttons
+        let buttonsHTML = "";
+        const lowerText = text.toLowerCase();
+        for (const intent of navigationIntents) {
+          let matched = false;
+          for (const phrase of intent.phrases) {
+            if (lowerText.includes(phrase.toLowerCase())) {
+              matched = true;
+              break;
+            }
+          }
+          if (matched) {
+            buttonsHTML += " " + intent.buttons.map(b => `<a href="${b.link}" target="_blank" class="quick-action-btn">${b.text}</a>`).join(" ");
+          }
+        }
+        if (buttonsHTML) {
+          const btnDiv = document.createElement("div");
+          btnDiv.style.marginTop = "8px";
+          btnDiv.innerHTML = buttonsHTML;
+          chatBody.appendChild(btnDiv);
+          chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        // Reset UI
+        sendBtn.classList.remove("stop-mode");
+        sendImg.src = "assets/send.png";
+        currentAbortController = null;
+
+      } catch (err) {
+        const sendBtn = document.querySelector(".send-btn");
+        const sendImg = sendBtn.querySelector("img");
+        sendBtn.classList.remove("stop-mode");
+        sendImg.src = "assets/send.png";
+        currentAbortController = null;
+
+        if (err.name === 'AbortError') {
+          const loading = document.getElementById(loadingId);
+          if (loading) loading.remove();
+          addMessage("Assistant", "Response stopped.", "assistant");
+        } else {
+          const loading = document.getElementById(loadingId);
+          if (loading) loading.remove();
+          addMessage("Assistant", "Error: " + err.message, "assistant");
+        }
+      }
+    }
+
+    /**
+     * Lightweight markdown renderer:
+     * - **bold** → <strong>bold</strong>
+     * - Lines starting with '- ' become <li> inside <ul>
+     * - Double newlines → paragraph breaks
+     * - Single newlines → <br>
+     */
+    function renderMarkdown(text) {
+      if (!text) return '';
+
+      // --- Step 0a: Protect email addresses FIRST ---
+      // Must happen before URL sanitization so email domains are not mistakenly
+      // treated as URLs (e.g. sales@eit20.com domain should not be rewritten).
+      const emailTokens = [];
+      text = text.replace(/[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/g, (email) => {
+        const token = `@@EML${emailTokens.length}@@`;
+        emailTokens.push(email); // stored as plain text - NOT clickable
+        return token;
+      });
+
+      // --- Step 0b: Strip markdown-style mailto: links - keep just the label ---
+      // e.g. [support@eit20.com](mailto:support@eit20.com) becomes support@eit20.com
+      text = text.replace(/\[([^\]]+)\]\(mailto:[^)]+\)/g, '$1');
+
+      // --- Step 0c: Sanitize known wrong EIT website URLs ---
+      [
+        /https?:\/\/(?:www\.)?eit2\.com/gi,
+        /https?:\/\/(?:www\.)?eit2\.0\.com/gi,
+        /(?:www\.)?eit2\.com/gi,
+        /(?:www\.)?eit2\.0\.com/gi,
+        /https?:\/\/(?:www\.)?eit20\.com/gi,
+      ].forEach(pattern => {
+        safe = safe.replace(pattern, 'https://www.client20.com');
+      });
+
+      // --- Step 1: Tokenize real https:// links BEFORE HTML escaping ---
+      const linkTokens = [];
+
+      // 1a. Markdown-style links: [link text](https://url)
+      text = text.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (match, linkText, url) => {
+        const token = `@@LNK${linkTokens.length}@@`;
+        linkTokens.push(`<a href="${url}" target="_blank" rel="noopener noreferrer" class="chat-link">${linkText}</a>`);
+        return token;
+      });
+
+      // 1b. Bare https:// or http:// URLs
+      text = text.replace(/https?:\/\/[^\s)\]"'>]+/g, (url) => {
+        const token = `@@LNK${linkTokens.length}@@`;
+        linkTokens.push(`<a href="${url}" target="_blank" rel="noopener noreferrer" class="chat-link">${url}</a>`);
+        return token;
+      });
+
+      // --- Step 2: Escape remaining HTML to prevent XSS ---
+      let safe = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      // --- Step 3: Restore tokens ---
+      linkTokens.forEach((linkHtml, i) => {
+        safe = safe.replace(`@@LNK${i}@@`, linkHtml);
+      });
+      // Emails restored as plain unclickable text
+      emailTokens.forEach((email, i) => {
+        safe = safe.replace(`@@EML${i}@@`, email);
+      });
+
+      // --- Step 4: **bold** ---
+      safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+      // --- Step 5: Bullet lists ---
+      safe = safe.replace(/((?:^[ \t]*[-*][ \t].+\n?)+)/gm, function (block) {
+        const items = block.split('\n').filter(l => l.trim().match(/^[-*]\s/));
+        return '<ul class="md-list">' + items.map(i => '<li>' + i.replace(/^[ \t]*[-*][ \t]/, '') + '</li>').join('') + '</ul>';
+      });
+
+      // --- Step 6: Newlines ---
+      safe = safe.replace(/\n{2,}/g, '</p><p>');
+      safe = safe.replace(/\n/g, '<br>');
+
+      return '<p>' + safe + '</p>';
+    }
+
+    function addMessage(sender, text, type) {
+      chatHistory.push({ role: sender, message: text });
+      const msg = document.createElement("div");
+      msg.className = `message ${type}`;
+
+      if (type === "user") {
+        // Escape user text for safety
+        const safeText = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        msg.innerHTML = `<div>${safeText}</div><img src="assets/user avatar.png" class="avatar">`;
+      } else {
+        const TRUNCATE_LIMIT = 400;
+        let displayContent;
+        const rendered = renderMarkdown(text);
+
+        if (text.length > TRUNCATE_LIMIT) {
+          const shortRaw = text.substring(0, TRUNCATE_LIMIT) + '...';
+          displayContent = `
+            <span class="short-text">${renderMarkdown(shortRaw)}</span>
+            <span class="full-text" style="display:none;">${rendered}</span>
+            <span class="read-more-link" onclick="toggleReadMore(this)">Read more</span>
+          `;
+        } else {
+          displayContent = rendered;
+        }
+
+        msg.innerHTML = `<img src="assets/virtual avatar.png" class="avatar"><div><div class="assistant-label">Assistant</div>${displayContent}</div>`;
+      }
+
+      chatBody.appendChild(msg);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function toggleReadMore(linkElement) {
+      const parent = linkElement.parentElement;
+      const shortText = parent.querySelector(".short-text");
+      const fullText = parent.querySelector(".full-text");
+
+      // Store scroll position before toggle
+      const lastScrollTop = chatBody.scrollTop;
+      const lastScrollHeight = chatBody.scrollHeight;
+
+      if (fullText.style.display === "none" || fullText.style.display === "") {
+        fullText.style.display = "inline";
+        shortText.style.display = "none";
+        linkElement.innerText = "Read less";
+      } else {
+        fullText.style.display = "none";
+        shortText.style.display = "inline";
+        linkElement.innerText = "Read more";
+      }
+
+      // NO auto-scroll here unless you want to maintain the relative position (optional)
+      // To fix the "taking to the bottom" issue, we simply DON'T force chatBody.scrollTop = chatBody.scrollHeight;
+      // If we want to be fancy, we can adjust for the height change, but let's stick to the fix first.
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+    chatInput.addEventListener("keydown", e => e.key === "Enter" && sendMessage());
+
+    // Draggable Logic
+    const chatHeader = document.querySelector(".chat-header");
+    let isDragging = false;
+    let offset = { x: 0, y: 0 };
+
+    chatHeader.addEventListener("mousedown", (e) => {
+      isDragging = true;
+      offset.x = e.clientX - chatContainer.offsetLeft;
+      offset.y = e.clientY - chatContainer.offsetTop;
+      chatContainer.style.transition = "none"; // Disable animation during drag
+      document.body.style.cursor = "grabbing"; // Professional global cursor
+    });
+
+    document.addEventListener("mousemove", (e) => {
+      if (isDragging) {
+        let left = e.clientX - offset.x;
+        let top = e.clientY - offset.y;
+
+        // Boundaries
+        left = Math.max(0, Math.min(window.innerWidth - chatContainer.offsetWidth, left));
+        top = Math.max(0, Math.min(window.innerHeight - chatContainer.offsetHeight, top));
+
+        chatContainer.style.left = left + "px";
+        chatContainer.style.top = top + "px";
+        chatContainer.style.bottom = "auto";
+        chatContainer.style.right = "auto";
+      }
+    });
+
+    document.addEventListener("mouseup", () => {
+      isDragging = false;
+      chatContainer.style.transition = "opacity 0.3s ease, transform 0.3s ease";
+      document.body.style.cursor = ""; // Revert cursor
+    });
+
+    // Export PDF
+    document.getElementById("shareChat").addEventListener("click", () => {
+      if (!chatHistory.length) { alert("No conversation to export"); return; }
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF();
+      let y = 14;
+      pdf.setFontSize(14); pdf.text("Hybrid RAG Assistant – Chat Conversation", 10, y); y += 10;
+      pdf.setFontSize(11);
+      chatHistory.forEach(entry => {
+        const lines = pdf.splitTextToSize(`${entry.role}: ${entry.message}`, 180);
+        pdf.text(lines, 10, y); y += lines.length * 7;
+        if (y > 280) { pdf.addPage(); y = 14; }
+      });
+      pdf.save("Hybrid-RAG-Assistant_Chat_Conversation.pdf");
+    });
+
+
+
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.lang = "en-US";
+      recognition.interimResults = true;
+      recognition.continuous = true;
+
+      const micBtn = document.getElementById("micBtn");
+
+      let isListening = false;
+      let finalTranscript = "";
+      let autoSendTimeout = null;
+
+      micBtn.addEventListener("click", () => {
+        if (isListening) {
+          recognition.stop();
+          return;
+        }
+
+
+
+        try {
+          recognition.start();
+        } catch (e) {
+          console.error("Recognition start error", e);
+        }
+      });
+
+      recognition.onstart = () => {
+        isListening = true;
+        finalTranscript = "";
+        micBtn.classList.add("listening");
+        chatInput.placeholder = "Listening... Speak now";
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        micBtn.classList.remove("listening");
+        chatInput.placeholder = "Type your message...";
+      };
+
+      recognition.onresult = (event) => {
+        let interimTranscript = "";
+
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            finalTranscript += event.results[i][0].transcript;
+          } else {
+            interimTranscript += event.results[i][0].transcript;
+          }
+        }
+
+        let text = finalTranscript + interimTranscript;
+
+        // Voice Corrections Layer
+        const corrections = {
+          "child hybrid-rag-assistant": "Hybrid RAG Assistant",
+          "child it": "Hybrid RAG Assistant",
+          "products of a child": "products of Hybrid RAG Assistant",
+          "offered by a child": "offered by Hybrid RAG Assistant"
+        };
+
+        Object.keys(corrections).forEach(key => {
+          const regex = new RegExp(key, "gi");
+          text = text.replace(regex, corrections[key]);
+        });
+
+        chatInput.value = text;
+
+        // Smarter Auto-send: wait for 1.5s of silence after final result
+        if (autoSendTimeout) clearTimeout(autoSendTimeout);
+        if (finalTranscript.trim()) {
+          autoSendTimeout = setTimeout(() => {
+            if (isListening) {
+              recognition.stop();
+              if (chatInput.value.trim()) sendMessage();
+            }
+          }, 1500);
+        }
+      };
+
+      recognition.onerror = (event) => {
+        console.error("Speech recognition error", event.error);
+        isListening = false;
+        micBtn.classList.remove("listening");
+        chatInput.placeholder = "Type your message...";
+      };
+    }
+  </script>
+</body>
+
+</html>
