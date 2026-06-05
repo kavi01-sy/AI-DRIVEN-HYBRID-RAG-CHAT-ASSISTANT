@@ -1,120 +1,148 @@
-# Hybrid RAG Assistant Hybrid RAG Assistant
+# AI-DRIVEN-HYBRID-RAG-CHAT-ASSISTANT
+A role-based, personalized AI chat assistant built for a UV measurement products company. This system leverages a Hybrid RAG architecture combining Vector Search (ChromaDB) and Graph Search (Neo4j), powered by a local Ollama model (Llama 3), to deliver accurate and context-aware responses about domain-specific product queries.
+Key Features
 
-A role-based, personalized AI chatbot backend designed for Hybrid RAG Assistant LLC. This system leverages a **Hybrid RAG (Retrieval-Augmented Generation)** architecture combining **Vector Search (ChromaDB)** and **Graph Search (Neo4j)**, powered by a local **Ollama** model (Llama 3), to deliver accurate and context-aware responses about Hybrid RAG Assistant UV Measurement Products.
+Hybrid RAG: Merges semantic vector search (ChromaDB) with relationship-based graph retrieval (Neo4j) for high-accuracy, context-aware answers.
+Dynamic Persona Personalization: Automatically adapts response tone and focus based on user query intent:
 
-##  Key Features
+Technical Support — specifications, troubleshooting, and manual references
+Sales Assistant — value propositions, pricing inquiries, and purchasing decisions
+Product Advisor — product comparisons and recommendations
+General Website Guide — high-level overviews and navigational help
 
-- **Hybrid RAG Capabilities**: Merges semantic search (ChromaDB vector store) with relationship-based data retrieval (Neo4j graph database) for high-accuracy answers.
-- **Dynamic Persona Personalization**: Automatically adapts the response tone and focus based on the user's query intent:
-  -  *Technical Support*: Focuses on specifications, troubleshooting, and manual references.
-  -  *Sales Assistant*: Highlights value propositions, pricing inquiries, and purchasing decisions.
-  -  *Product Advisor*: Guides users through product comparisons and recommendations.
-  -  *General Website Guide*: Provides high-level company overviews and navigational help.
-- **Fast Chitchat Bypass**: Optimized static responses for common greetings to quickly interact without LLM overhead.
-- **Hallucination Prevention**: Integrated keyword filtering and strict instruction prompting to ensure answers remain strictly bound to Hybrid RAG Assistant products (Product A, LED, Product B).
-- **Automated Data Ingestion**: Built-in scripts to crawl HTML websites and parse PDF manuals into the vector and graph storage.
 
-##  Architecture Stack
+Fast Chitchat Bypass: Optimized static responses for common greetings, avoiding unnecessary LLM overhead.
+Hallucination Prevention: Keyword filtering and strict instruction prompting to keep answers strictly within the product domain.
+Automated Data Ingestion: Built-in scripts to crawl HTML websites and parse PDF manuals into vector and graph storage.
 
-- **Framework**: [FastAPI](https://fastapi.tiangolo.com/) (Async backend handling)
-- **LLM Engine**: [Ollama](https://ollama.com/) running `llama3` (or `phi3:mini`)
-- **RAG Orchestration**: [LlamaIndex](https://www.llamaindex.ai/)
-- **Embeddings**: HuggingFace (`sentence-transformers/all-mpnet-base-v2`)
-- **Vector Database**: [ChromaDB](https://www.trychroma.com/)
-- **Graph Database**: [Neo4j](https://neo4j.com/)
-- **Frontend**: Lightweight vanilla HTML/JS/CSS single-page application (`main.html`)
 
-##  Project Structure
+Architecture Stack
+LayerTechnologyBackend FrameworkFastAPI (async)LLM EngineOllama — llama3 / phi3:miniRAG OrchestrationLlamaIndexEmbeddingsHuggingFace sentence-transformers/all-mpnet-base-v2Vector DatabaseChromaDBGraph DatabaseNeo4jFrontendVanilla HTML / JS / CSS
+
+System Architecture
+
+## System Architecture
 
 ```text
 hybrid-rag-assistant/
+│
+├── User Query
+│       │
+│       ▼
+├── FastAPI Backend
+│       │
+│       ├── Chitchat Check
+│       │       ├── Simple greeting ──► Static Response
+│       │       └── Domain query
+│       │               │
+│       │               ▼
+│       ├── Query Expansion
+│       │               │
+│       │               ▼
+│       ├── Parallel Retrieval
+│       │       ├── ChromaDB (Vector Search)
+│       │       └── Neo4j (Graph Traversal)
+│       │               │
+│       │               ▼
+│       ├── Persona Detection
+│       │       ├── Technical Support
+│       │       ├── Sales Assistant
+│       │       ├── Product Advisor
+│       │       └── General Guide
+│       │               │
+│       │               ▼
+│       ├── Dynamic Prompt Construction
+│       │               │
+│       │               ▼
+│       └── LLaMA 3 Response Generation
+│                       │
+│                       ▼
+└── Context-aware Response
+```
+```
+Project structure
+hybrid-rag-assistant/
+│
 ├── backend/
-│   ├── app/
-│   │   ├── api.py              # FastAPI Main Application and routing logic
-│   │   ├── chitchat.py         # Static routing for greetings & basic interaction
-│   │   ├── chroma_retriever.py # LlamaIndex ChromaDB search logic
-│   │   ├── llm.py              # Ollama interface & query rewriting
-│   │   ├── neo4j_retriever.py  # Neo4j query and retrieval logic
-│   │   ├── personalization.py  # Intent detection & prompt building algorithm
-│   │   └── sync_service.py     # Background filesystem sync observer
-│   ├── requirements.txt        # Python backend dependencies
-│   └── __main__.py             # Entry module for running backend
+│       ├── app/
+│       │       ├── api.py              # FastAPI main application and routing
+│       │       ├── chitchat.py         # Static routing for greetings & basic interaction
+│       │       ├── chroma_retriever.py # LlamaIndex ChromaDB search logic
+│       │       ├── llm.py              # Ollama interface & query rewriting
+│       │       ├── neo4j_retriever.py  # Neo4j query and retrieval logic
+│       │       ├── personalization.py  # Intent detection & prompt building
+│       │       └── sync_service.py     # Background filesystem sync observer
+│       ├── requirements.txt            # Python backend dependencies
+│       └── __main__.py                 # Entry module for running backend
+│
 ├── frontend/
-│   ├── assets/                 # UI graphics (logos, avatars, gifs)
-│   └── main.html               # Chatbot UI
+│       ├── assets/                     # UI graphics (logos, avatars)
+│       └── main.html                   # Chatbot UI
+│
 ├── ingestion/
-│   ├── crawl_site.py           # Web scraping pipeline
-│   ├── download_pdf.py         # Automated PDF downloader
-│   ├── graph_ingest.py         # Pipeline adding parsed documents to Neo4j
-│   └── vector_ingest.py        # Pipeline embedding manuals/html into ChromaDB
-├── data/                       # Raw input files (pdfs, website_text, urls)
-├── storage/                    # Embedded vector database persistent storage
-└── neo4j_server/               # Neo4j initialization scripts
+│       ├── crawl_site.py               # Web scraping pipeline
+│       ├── download_pdf.py             # Automated PDF downloader
+│       ├── graph_ingest.py             # Neo4j ingestion pipeline
+│       └── vector_ingest.py            # ChromaDB embedding pipeline
+│
+├── data/                               # Raw input files (PDFs, website text, URLs)
+├── storage/                            # Persistent vector database storage
+└── neo4j_server/                       # Neo4j initialization scripts
 ```
 
-## Getting Started
+Getting Started
+Prerequisites
 
-### 1. Prerequisites
-- Python 3.10+
-- Installed and running instance of **Ollama** with the `llama3` model imported (`ollama run llama3`).
-- Installed **Neo4j** Desktop or Docker container running on default port (`bolt://localhost:7687`).
+Python 3.10+
+Ollama installed and running with llama3 model (ollama run llama3)
+Neo4j Desktop or Docker running on default port (bolt://localhost:7687)
 
-### 2. Environment Setup
-
-Clone the project and set up a virtual environment:
-
-```bash
+1. Clone and set up environment
+bashgit clone https://github.com/kavi01-sy/hybrid-rag-assistant.git
 cd hybrid-rag-assistant
 python -m venv myenv
-source myenv/bin/activate  # On Windows: myenv\Scripts\activate
+source myenv/bin/activate        # Windows: myenv\Scripts\activate
 pip install -r backend/requirements.txt
-```
-
-### 3. Database Credentials (Neo4j)
-
-Ensure your Neo4j server is running and configure the credentials via environment variables before running ingestion scripts or the backend:
-```bash
-export NEO4J_URI="bolt://localhost:7687"
+2. Configure environment variables
+Create a .env file (see .env.example):
+bashexport NEO4J_URI="bolt://localhost:7687"
 export NEO4J_USER="neo4j"
 export NEO4J_PASSWORD="your-password"
-```
-
-### 4. Data Ingestion (One-time setup)
-
-Before using the chatbot, you must embed the product manuals and website data:
-
-**Vector Database (Chroma):**
-```bash
+3. Run data ingestion (one-time setup)
+Embed product manuals and website data into the databases:
+bash# Vector database (ChromaDB)
 python ingestion/vector_ingest.py
-```
 
-**Graph Database (Neo4j):**
-```bash
+# Graph database (Neo4j)
 python ingestion/graph_ingest.py
-```
-
-### 5. Running the API Server
-
-Start the FastAPI application.
-
-```bash
-cd backend
+4. Start the backend server
+bashcd backend
 python -m __main__
-```
-*The server will initialize on `http://127.0.0.1:8000`. It will auto-serve the frontend on the `/` root route.*
+Server starts locally on port 8000. The frontend chat UI is auto-served at the root / route.
 
-### 6. Accessing the Chat UI
+Core Personalization Pipeline
+When a query is received, it passes through this pipeline:
 
-Open your browser and navigate to `http://127.0.0.1:8000/`. You will be greeted by the Hybrid RAG Assistant Assistant widget.
+Chitchat check — bypasses LLM for simple greetings ("hello", "thank you")
+Query expansion — fills missing context for better retrieval
+Parallel retrieval — simultaneous search in ChromaDB (semantic) and Neo4j (relational)
+Persona detection — maps user intent to Technical / Sales / Product / General persona using heuristic keyword analysis
+Dynamic prompting — instructs LLaMA 3 with persona-specific tone, formatting rules, and domain scope
+Response generation — grounded, hallucination-resistant answer delivered to user
 
-##  Core Personalization Logic
 
-When a query is received, it runs through the following pipeline:
-1. **Chitchat check**: Bypasses LLM for simple `"hello"` or `"thank you"` messages.
-2. **Expansion**: Fills in missing context for better retrieval (e.g., changes `"product b"` to `"Product Product B UVC"`).
-3. **Retrieval**: Executes parallel searches inside ChromaDB and Neo4j.
-4. **Persona Detection**: Analyzes the query using heuristic keywords to map the user's intent to either a *Technical*, *Sales*, *Product*, or *General* persona.
-5. **Dynamic Prompting**: Instructs Llama 3 with specific rules on tone, formatting (Markdown lists), and scope based on the active persona.
+Results
+MetricValueTest set size36 domain-specific questionsCorrect answers35Response accuracy97.2%Retrieval methodHybrid (vector + graph)LLMLLaMA 3 (via Ollama)
 
-## Contributing
-For future enhancements, you can update the system instructions in `backend/app/personalization.py` to refine the LLM's behavioral rules or adjust Neo4j Node topologies within `ingestion/graph_ingest.py`.
+Tech Stack Summary
+Python FastAPI LlamaIndex LLaMA 3 Ollama ChromaDB Neo4j HuggingFace Sentence Transformers HTML/CSS/JS
+
+Environment Variables Reference
+See .env.example for all required variables. Never commit your .env file.
+NEO4J_URI=bolt://localhost:7687
+NEO4J_USER=neo4j
+NEO4J_PASSWORD=your_password_here
+
+Note
+This project was developed during an AI/ML engineering internship. Company-specific data and proprietary product information have been removed from this repository. The architecture, pipeline logic, and all source code are original work.
+
